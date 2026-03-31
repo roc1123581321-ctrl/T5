@@ -1,0 +1,14 @@
+node_modules/
+api/node_modules/
+worker/node_modules/
+
+api/generated/
+api/data/
+
+api/.env
+*.log
+
+facefusion/
+
+.DS_Store
+Thumbs.db

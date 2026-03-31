@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>免費線上試衣體驗</title>
+  <style>
+    :root { --bg:#f5f0ea; --panel:#fffaf4; --ink:#22313d; --muted:#66747e; --line:#e8dccf; --accent:#ca5f3f; --accent2:#9f4226; --soft:#fbe6ce; }
+    *{box-sizing:border-box} body{margin:0;color:var(--ink);font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;background:radial-gradient(circle at 10% 0,#f9d9b0 0,transparent 35%),radial-gradient(circle at 95% 90%,#ecd7c1 0,transparent 36%),var(--bg)}
+    .wrap{width:min(1200px,94vw);margin:20px auto;display:grid;grid-template-columns:1.05fr 1.45fr;gap:14px}
+    .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 8px 25px rgba(34,49,61,.08)}
+    h1,h2,h3{margin:0 0 8px} h1{font-size:1.45rem} h2{font-size:1.02rem} .sub{margin:0;color:var(--muted);font-size:.9rem;line-height:1.55}
+    .step{margin-top:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+    .step-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}.badge{font-size:.77rem;font-weight:700;color:#fff;background:linear-gradient(120deg,var(--accent),var(--accent2));padding:3px 8px;border-radius:999px}
+    .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px} label{font-size:.82rem;color:var(--muted);display:block;margin-bottom:4px}
+    input,select,button{width:100%;border:1px solid var(--line);border-radius:9px;padding:8px 9px;font-size:.92rem;font-family:inherit;background:#fff;color:var(--ink)}
+    button{cursor:pointer;background:linear-gradient(120deg,var(--accent),var(--accent2));color:#fff;border-color:var(--accent);font-weight:700} button.secondary{background:#fff;color:var(--accent)}
+    .result{margin-top:8px;background:var(--soft);border:1px dashed #e2c8aa;border-radius:10px;padding:10px;line-height:1.6;font-size:.9rem}
+    .small{font-size:.81rem;color:var(--muted)} .ok{color:#2f8a70;font-weight:700}
+    .models,.garments{display:grid;gap:8px}.models{grid-template-columns:repeat(2,1fr)}.garments{grid-template-columns:repeat(3,1fr)}
+    .card{border:1px solid var(--line);border-radius:10px;padding:8px;background:#fff}.card.active{border-color:var(--accent);box-shadow:0 0 0 2px rgba(202,95,63,.14)}
+    .thumb{width:100%;height:132px;object-fit:cover;border-radius:8px;background:#f2e8dc}.thumb.gar{height:110px}
+    .meta{font-size:.82rem;color:var(--muted);line-height:1.45}
+    .preview-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.frame{border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden}
+    .frame img{width:100%;display:block;aspect-ratio:3/4;object-fit:cover;background:#f3e7d7}
+    .frame h3{font-size:.9rem;padding:8px;margin:0;border-bottom:1px solid var(--line);background:#fff7ee}
+    @media(max-width:980px){.wrap,.grid,.preview-grid{grid-template-columns:1fr}.garments{grid-template-columns:repeat(2,1fr)}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="panel">
+      <h1>免費線上試衣體驗</h1>
+      <p class="sub">串接本機 FaceFusion + 分離資料夾：`1.MDDEMO`（實穿模板）與 `2.BEDEMO`（商品圖）。流程：1.尺寸推薦 2.模板推薦 3.固定底板姿勢，只換臉。</p>
+
+      <div class="step">
+        <div class="step-head"><span class="badge">STEP 1</span><h2>先選商品（2.BEDEMO）</h2></div>
+        <div id="garments" class="garments"></div>
+      </div>
+
+      <div class="step">
+        <div class="step-head"><span class="badge">STEP 2</span><h2>輸入身形（推薦符合 MD）</h2></div>
+        <div class="grid">
+          <div><label>身高 (cm)</label><input id="height" type="number" value="162" min="140" max="190"></div>
+          <div><label>體重 (kg)</label><input id="weight" type="number" value="54" min="35" max="120"></div>
+          <div>
+            <label>胸型</label>
+            <select id="bustType"><option>極度脂肪型</option><option>偏脂肪混合型</option><option selected>偏乳腺混合型</option><option>極度乳腺型</option></select>
+          </div>
+          <div><label>服飾版型</label><select id="garmentStyle"><option>貼身上衣</option><option>內著</option><option>套組</option></select></div>
+        </div>
+        <div class="grid" style="margin-top:8px"><button id="sizeBtn">產生尺寸與模特推薦</button><button id="resetBtn" class="secondary">重設</button></div>
+        <div id="sizeResult" class="result">尚未計算。</div>
+      </div>
+
+      <div class="step">
+        <div class="step-head"><span class="badge">STEP 3</span><h2>符合身材的 MD 實穿模板（1.MDDEMO）</h2></div>
+        <div id="modelStatus" class="small">載入中...</div>
+        <div id="models" class="models"></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="step" style="margin-top:0">
+        <div class="step-head"><span class="badge">STEP 4</span><h2>上傳照片 + 固定姿勢換臉</h2></div>
+        <div class="grid">
+          <div><label>上傳自拍照</label><input id="faceUpload" type="file" accept="image/*"></div>
+          <div><label>顏色偏好</label><select id="garmentColor"></select></div>
+        </div>
+        <div class="grid" style="margin-top:8px"><button id="aiBtn">送出 AI 試穿</button></div>
+        <p id="tryonInfo" class="small">尚未生成。</p>
+
+        <div class="preview-grid">
+          <div class="frame"><h3>Before（原模特）</h3><img id="beforeImg" alt="before"></div>
+           <div class="frame"><h3>After（AI試穿）</h3><img id="afterImg" alt="after"></div>
+          </div>
+       </div>
+    </section>
+  </div>
+
+  <script src="/config.js"></script>
+  <script type="module">
+    import { filterSameSeries, filterSameSeriesWithColor, inferColor, normalizeProductKey } from "/shared/catalog-rules.mjs";
+
+    const API_BASE = window.__API_BASE__ || (location.protocol === "file:" ? "http://localhost:3000" : "");
+    const MD_DEMO_BASE = location.protocol === "file:" ? "../1.MDDEMO/" : "/MDDEMO/";
+    const BE_DEMO_BASE = location.protocol === "file:" ? "../2.BEDEMO/" : "/BEDEMO/";
+    const TRYON_POLL_MS = 3000;
+
+    function mdDemoSrc(fileName) {
+      if (location.protocol === "file:") return `${MD_DEMO_BASE}${fileName}`;
+      return `${MD_DEMO_BASE}${encodeURIComponent(fileName)}`;
+    }
+
+    function beDemoSrc(fileName) {
+      if (location.protocol === "file:") return `${BE_DEMO_BASE}${fileName}`;
+      return `${BE_DEMO_BASE}${encodeURIComponent(fileName)}`;
+    }
+
+    const els = {
+      height: document.getElementById("height"), weight: document.getElementById("weight"), bustType: document.getElementById("bustType"), garmentStyle: document.getElementById("garmentStyle"), garmentColor: document.getElementById("garmentColor"),
+      sizeBtn: document.getElementById("sizeBtn"), resetBtn: document.getElementById("resetBtn"), sizeResult: document.getElementById("sizeResult"), modelStatus: document.getElementById("modelStatus"),
+      models: document.getElementById("models"), garments: document.getElementById("garments"), faceUpload: document.getElementById("faceUpload"), aiBtn: document.getElementById("aiBtn"),
+      beforeImg: document.getElementById("beforeImg"), afterImg: document.getElementById("afterImg"), tryonInfo: document.getElementById("tryonInfo")
+    };
+
+    const state = { models: [], garments: [], selectedModel: null, lockedModelFileName: "", selectedGarment: null, selfieDataUrl: null, recommendedSize: "M", fitScore: 0, backendReady: false, tryonBusy: false };
+
+    function findModelByFileName(fileName) {
+      return state.models.find((m) => m.fileName === fileName) || null;
+    }
+
+    function getLockedModel() {
+      return state.lockedModelFileName ? findModelByFileName(state.lockedModelFileName) : null;
+    }
+
+    function getSeriesGarments(garment) {
+      if (!garment) return [];
+      return filterSameSeries(state.garments, garment);
+    }
+
+    function updateGarmentColorOptions() {
+      const seriesGarments = getSeriesGarments(state.selectedGarment);
+      const seriesModels = filterSameSeries(state.models, state.selectedGarment);
+      const options = seriesGarments.length ? seriesGarments : state.selectedGarment ? [state.selectedGarment] : [];
+      const currentValue = state.selectedGarment ? state.selectedGarment.fileName : "";
+      els.garmentColor.innerHTML = "";
+      options.forEach((g) => {
+        const available = seriesModels.some((m) => inferColor(m.fileName || m.name) === g.color);
+        const option = document.createElement("option");
+        option.value = g.fileName;
+        option.textContent = available ? `${g.color}｜${g.name}` : `${g.color}｜${g.name}（無對應試穿底板）`;
+        option.disabled = !available;
+        els.garmentColor.appendChild(option);
+      });
+      if (currentValue) {
+        els.garmentColor.value = currentValue;
+      }
+      if (els.garmentColor.value !== currentValue) {
+        const firstAvailable = options.find((g) => seriesModels.some((m) => inferColor(m.fileName || m.name) === g.color));
+        if (firstAvailable) {
+          els.garmentColor.value = firstAvailable.fileName;
+          state.selectedGarment = firstAvailable;
+        }
+      }
+    }
+
+    function rankModelsByBody(models, body) {
+      return [...models]
+        .map((m) => ({
+          ...m,
+          dist: Math.abs(m.height - body.height) * 0.55 + Math.abs(m.weight - body.weight) * 0.9 + (m.chest === body.bustType ? 0 : 6)
+        }))
+        .sort((a, b) => a.dist - b.dist);
+    }
+
+    function getEffectiveModel() {
+      return getLockedModel() || state.selectedModel || null;
+    }
+
+    function setImageSrc(img, src) {
+      const next = src || "";
+      if (img.getAttribute("src") !== next) {
+        img.src = next;
+      }
+    }
+
+    function updateSizeResult() {
+      const height = Number(els.height.value) || 0;
+      const weight = Number(els.weight.value) || 0;
+      const bmi = height > 0 ? weight / Math.pow(height / 100, 2) : 0;
+      const model = getEffectiveModel();
+      const lockText = state.lockedModelFileName ? "（已鎖定）" : "";
+      els.sizeResult.innerHTML = `<span class='ok'>推薦尺寸：${state.recommendedSize}</span><br>體型分數：${state.fitScore}（BMI ${bmi.toFixed(1)}）<br>已選商品：${state.selectedGarment ? state.selectedGarment.name : "-"}<br>目前模板：${model ? `${model.name} (${model.baseSize})${lockText}` : "-"}`;
+    }
+
+    function canExportCanvas() {
+      return location.protocol !== "file:";
+    }
+
+    async function apiFetch(path, options) {
+      const resp = await fetch(`${API_BASE}${path}`, options);
+      return resp;
+    }
+
+    function localBootstrap() {
+      return {
+        models: [
+          { id: "MD1", name: "Janet", imageUrl: mdDemoSrc("Janet_170cm_71kg_38-85.jpg"), height: 170, weight: 71, chest: "未知", baseSize: "38-85" },
+          { id: "MD2", name: "Vanessa", imageUrl: mdDemoSrc("Vanessa_167cm_57kg_32-70.jpg"), height: 167, weight: 57, chest: "未知", baseSize: "32-70" }
+        ],
+        garments: [
+          { id: "G1", name: "商品圖_01", imageUrl: beDemoSrc("商品圖_01.png"), style: "商品", color: "未標示" },
+          { id: "G2", name: "商品圖_02", imageUrl: beDemoSrc("商品圖_02.JPG"), style: "商品", color: "未標示" },
+          { id: "G3", name: "商品圖_03", imageUrl: beDemoSrc("商品圖_03.jpg"), style: "商品", color: "未標示" },
+          { id: "G4", name: "商品圖_04", imageUrl: beDemoSrc("商品圖_04.jpg"), style: "商品", color: "未標示" }
+        ]
+      };
+    }
+
+    function calcLocalSize(height, weight, bustType) {
+      const adjust = {
+        "極度脂肪型": 0.8,
+        "偏脂肪混合型": 0.4,
+        "偏乳腺混合型": 0,
+        "極度乳腺型": -0.35
+      };
+      const fitScore = (height - 150) * 0.26 + (weight - 45) * 0.48 + (adjust[bustType] || 0);
+      let size = "S";
+      if (fitScore >= 16) size = "XL";
+      else if (fitScore >= 12) size = "L";
+      else if (fitScore >= 8) size = "M";
+      else if (fitScore < 5.5) size = "XS";
+      return { size, fitScore: Math.round(fitScore * 10) / 10 };
+    }
+
+    async function fetchBootstrap() {
+      let json = null;
+      try {
+        const resp = await apiFetch("/api/bootstrap");
+        if (resp.ok) {
+          json = await resp.json();
+          state.backendReady = true;
+        }
+      } catch (_) {
+      }
+
+      if (!json) {
+        json = localBootstrap();
+        state.backendReady = false;
+      }
+
+      state.models = json.models || [];
+      state.garments = json.garments || [];
+      state.selectedModel = state.models[0] || null;
+      state.selectedGarment = state.garments[0] || null;
+      updateGarmentColorOptions();
+      renderModels(state.models);
+      renderGarments(state.garments);
+      syncPreview();
+      els.modelStatus.textContent = state.backendReady
+        ? `已連線後端，先選商品再推薦 ${state.models.length} 位模板（商品 ${state.garments.length} 件）`
+        : `示範模式：未連線後端，使用本機圖片 ${state.models.length} 位模特與 ${state.garments.length} 件服飾`;
+
+      els.aiBtn.disabled = !state.backendReady;
+      if (!state.backendReady) {
+        els.tryonInfo.textContent = "AI 試穿需啟動後端（http://localhost:3000），將使用本機 FaceFusion 換臉。";
+      }
+
+    }
+
+    function renderModels(list) {
+      els.models.innerHTML = "";
+      list.forEach((m) => {
+        const d = document.createElement("div");
+        d.className = `card${getEffectiveModel() && getEffectiveModel().fileName === m.fileName ? " active" : ""}`;
+        d.innerHTML = `<img class='thumb' src='${m.imageUrl}' alt='${m.name}'><strong>${m.name} (${m.baseSize})</strong><div class='meta'>${m.id} / ${m.height}cm / ${m.weight}kg</div><div class='meta'>胸型:${m.chest} / 基準:${m.baseSize}</div><button class='secondary' style='margin-top:6px'>選擇模特</button>`;
+        const lockModel = () => {
+          state.selectedModel = m;
+          state.lockedModelFileName = m.fileName;
+          renderModels(list);
+          syncPreview();
+          updateSizeResult();
+          els.modelStatus.textContent = `已從 STEP 3 鎖定模板：${m.name} (${m.baseSize})`;
+        };
+        d.onclick = lockModel;
+        d.querySelector("button").onclick = (event) => {
+          event.stopPropagation();
+          lockModel();
+        };
+        els.models.appendChild(d);
+      });
+    }
+
+    function renderGarments(list) {
+      els.garments.innerHTML = "";
+      list.forEach((g) => {
+        const d = document.createElement("div");
+        d.className = `card${state.selectedGarment && state.selectedGarment.id === g.id ? " active" : ""}`;
+        d.innerHTML = `<img class='thumb gar' src='${g.imageUrl}' alt='${g.name}'><strong>${g.name}</strong><div class='meta'>${g.style} / ${g.color}</div><button class='secondary' style='margin-top:6px'>選這件商品</button>`;
+        d.querySelector("button").onclick = async () => {
+          state.selectedGarment = g;
+          state.lockedModelFileName = "";
+          updateGarmentColorOptions();
+          renderGarments(list);
+          await recommend();
+          syncPreview();
+        };
+        els.garments.appendChild(d);
+      });
+    }
+
+    async function recommend() {
+      const body = { height: Number(els.height.value), weight: Number(els.weight.value), bustType: els.bustType.value };
+      const baseFilteredModels = filterSameSeriesWithColor(state.models, state.selectedGarment);
+      let rankedModels = rankModelsByBody(baseFilteredModels, body);
+
+      if (state.backendReady) {
+        const resp = await apiFetch("/api/recommend", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...body, garmentId: state.selectedGarment ? state.selectedGarment.id : null })
+        });
+        const json = await resp.json();
+        state.recommendedSize = json.recommendedSize || "M";
+        state.fitScore = json.fitScore || 0;
+        const serverFilteredModels = filterSameSeriesWithColor(json.rankedModels || [], state.selectedGarment);
+        if (serverFilteredModels.length) {
+          rankedModels = rankModelsByBody(serverFilteredModels, body);
+        }
+        const modeText = baseFilteredModels.length ? "已依商品與顏色篩選模板" : "目前顏色沒有可用試穿底板";
+        els.modelStatus.textContent = rankedModels.length
+          ? `${modeText}，候選 ${rankedModels.length} 位；請在 STEP 3 再點一次要鎖定的 MD`
+          : "目前選定顏色沒有對應試穿底板，請改選同系列其他可用顏色。";
+      } else {
+        const local = calcLocalSize(body.height, body.weight, body.bustType);
+        state.recommendedSize = local.size;
+        state.fitScore = local.fitScore;
+        rankedModels = rankModelsByBody(baseFilteredModels, body);
+      }
+
+      if (rankedModels.length) {
+        const preserved = state.selectedModel
+          ? rankedModels.find((m) => m.id === state.selectedModel.id)
+          : null;
+        state.selectedModel = preserved || rankedModels[0];
+        if (state.lockedModelFileName) {
+          const lockedInCandidates = rankedModels.find((m) => m.fileName === state.lockedModelFileName);
+          if (!lockedInCandidates) {
+            els.modelStatus.textContent = `原本鎖定的模板不在目前候選中，已改用推薦模板：${state.selectedModel.name} (${state.selectedModel.baseSize})；若要試穿，請在 STEP 3 重新鎖定`;
+            state.lockedModelFileName = "";
+          }
+        }
+        renderModels(rankedModels);
+      } else {
+        state.selectedModel = null;
+        state.lockedModelFileName = "";
+        renderModels([]);
+      }
+      updateSizeResult();
+      syncPreview();
+    }
+
+    async function loadImage(url) {
+      return await new Promise((resolve, reject) => {
+        const img = new Image();
+        if (location.protocol !== "file:") img.crossOrigin = "anonymous";
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error(`無法讀取圖片：${url}`));
+        img.src = url;
+      });
+    }
+
+    async function buildLocalTryOnPreview() {
+      const modelImg = await loadImage(state.selectedModel.imageUrl);
+      const garmentImg = await loadImage(state.selectedGarment.imageUrl);
+      const canvas = document.createElement("canvas");
+      canvas.width = 1024;
+      canvas.height = 1365;
+      const ctx = canvas.getContext("2d");
+
+      ctx.drawImage(modelImg, 0, 0, canvas.width, canvas.height);
+
+      const gw = canvas.width * 0.78;
+      const gh = canvas.height * 0.78;
+      const gx = (canvas.width - gw) / 2;
+      const gy = canvas.height * 0.18;
+      ctx.globalAlpha = 0.28;
+      ctx.drawImage(garmentImg, gx, gy, gw, gh);
+      ctx.globalAlpha = 1;
+
+      if (state.selfieDataUrl) {
+        const selfie = await loadImage(state.selfieDataUrl);
+        const fw = 220;
+        const fh = 220;
+        const fx = canvas.width / 2 - fw / 2;
+        const fy = 105;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(canvas.width / 2, fy + fh / 2, fw / 2, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.drawImage(selfie, fx, fy, fw, fh);
+        ctx.restore();
+      }
+
+      ctx.fillStyle = "rgba(22,33,44,0.72)";
+      ctx.fillRect(18, canvas.height - 70, 540, 46);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 24px sans-serif";
+      ctx.fillText(`DEMO TRY-ON | ${state.selectedGarment.name} | Size ${state.recommendedSize}`, 28, canvas.height - 38);
+
+      return canvas.toDataURL("image/png");
+    }
+
+    function syncPreview() {
+      const model = getEffectiveModel();
+      const src = model ? model.imageUrl : "";
+      setImageSrc(els.beforeImg, src);
+      setImageSrc(els.afterImg, src);
+    }
+
+    async function runTryOn() {
+      const model = getLockedModel();
+      if (!state.selectedGarment) return;
+      if (state.tryonBusy) return;
+      if (!model) {
+        els.tryonInfo.textContent = "請先在 STEP 3 點選並鎖定正確的 MD 模板，再送出 AI 試穿。";
+        return;
+      }
+      if (!state.selfieDataUrl) {
+        els.tryonInfo.textContent = "請先上傳自拍照，再執行 AI 換臉試穿。";
+        return;
+      }
+
+      if (!state.backendReady) {
+        els.tryonInfo.textContent = "目前未連線後端，無法執行 AI 換臉試穿。請啟動 API 後使用 http://localhost:3000 開啟。";
+        return;
+      }
+
+      state.tryonBusy = true;
+      els.aiBtn.disabled = true;
+      setImageSrc(els.beforeImg, model.imageUrl);
+      setImageSrc(els.afterImg, model.imageUrl);
+      els.tryonInfo.textContent = `AI 生成中，固定 ${model.name} (${model.baseSize}) 的姿勢與身形，只換臉...`;
+      const payload = {
+        modelId: model.id,
+        modelFileName: model.fileName,
+        garmentId: state.selectedGarment.id,
+        garmentFileName: state.selectedGarment.fileName,
+        garmentStyle: els.garmentStyle.value,
+        garmentColor: els.garmentColor.value,
+        recommendedSize: state.recommendedSize,
+        selfieDataUrl: state.selfieDataUrl,
+        userProfile: { height: Number(els.height.value), weight: Number(els.weight.value), bustType: els.bustType.value }
+      };
+
+      try {
+        const resp = await apiFetch("/api/tryon", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+        const json = await resp.json();
+        if (!json.ok) {
+          els.tryonInfo.textContent = `失敗：${json.error || "AI API 錯誤"}`;
+          return;
+        }
+
+        setImageSrc(els.beforeImg, json.beforeImage);
+        els.tryonInfo.textContent = `已排隊（Job #${json.jobId}），固定底板：${json.selectedModelName} / ${json.selectedModelFileName}，只換臉，等待 AI 產生...`;
+
+        const started = Date.now();
+        while (Date.now() - started < 15 * 60 * 1000) {
+          await new Promise((r) => setTimeout(r, TRYON_POLL_MS));
+          const jResp = await apiFetch(`/api/tryon/${json.jobId}`);
+          const j = await jResp.json();
+          if (!j.ok) {
+            els.tryonInfo.textContent = `失敗：${j.error || "工作查詢失敗"}`;
+            return;
+          }
+
+          if (j.status === "completed") {
+            setImageSrc(els.afterImg, j.afterImage);
+            els.tryonInfo.textContent = `完成，固定底板：${j.selectedModelFileName || "未知"}，本次只換臉，供應商：${j.provider}`;
+            return;
+          }
+
+          if (j.status === "failed") {
+            setImageSrc(els.afterImg, j.afterImage || j.beforeImage);
+            els.tryonInfo.textContent = `完成，固定底板：${j.selectedModelFileName || "未知"}（${j.warning || "本機換臉失敗，已回傳原圖。"}）`;
+            return;
+          }
+
+          els.tryonInfo.textContent = `AI 生成中（${j.status}）... 固定底板：${j.selectedModelFileName || json.selectedModelFileName || "未知"}，只換臉`;
+        }
+
+        els.tryonInfo.textContent = "等待逾時，請稍後至歷史紀錄查看結果。";
+      } finally {
+        state.tryonBusy = false;
+        els.aiBtn.disabled = !state.backendReady;
+      }
+    }
+
+    async function fileToCompressedDataUrl(file) {
+      const original = await new Promise((resolve, reject) => {
+        const rd = new FileReader();
+        rd.onload = () => resolve(String(rd.result || ""));
+        rd.onerror = () => reject(new Error("讀取圖片失敗"));
+        rd.readAsDataURL(file);
+      });
+
+      const img = await loadImage(original);
+      const maxSide = 768;
+      const ratio = Math.min(1, maxSide / Math.max(img.width, img.height));
+      const w = Math.max(1, Math.round(img.width * ratio));
+      const h = Math.max(1, Math.round(img.height * ratio));
+
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, w, h);
+      return canvas.toDataURL("image/jpeg", 0.82);
+    }
+
+    els.faceUpload.addEventListener("change", async (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      try {
+        state.selfieDataUrl = await fileToCompressedDataUrl(f);
+        els.tryonInfo.textContent = "自拍已上傳（已壓縮），可送出 AI 試穿。";
+      } catch (err) {
+        els.tryonInfo.textContent = `上傳失敗：${err.message}`;
+      }
+    });
+
+    els.sizeBtn.onclick = recommend;
+    els.resetBtn.onclick = async () => {
+      els.height.value = 162;
+      els.weight.value = 54;
+      els.bustType.value = "偏乳腺混合型";
+      els.garmentStyle.value = "貼身上衣";
+      state.selectedGarment = state.garments[0] || null;
+      state.lockedModelFileName = "";
+      updateGarmentColorOptions();
+      renderGarments(state.garments);
+      await recommend();
+    };
+    els.garmentColor.onchange = async (e) => {
+      const nextFileName = String(e.target.value || "");
+      const nextGarment = state.garments.find((g) => g.fileName === nextFileName) || null;
+      if (!nextGarment || (state.selectedGarment && nextGarment.fileName === state.selectedGarment.fileName)) return;
+      state.selectedGarment = nextGarment;
+      state.lockedModelFileName = "";
+      updateGarmentColorOptions();
+      renderGarments(state.garments);
+      await recommend();
+      syncPreview();
+    };
+    els.aiBtn.onclick = runTryOn;
+    (async () => {
+      try {
+        await fetchBootstrap();
+        await recommend();
+      } catch (err) {
+        els.modelStatus.textContent = err.message;
+      }
+    })();
+  </script>
+</body>
+</html>

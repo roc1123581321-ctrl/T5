@@ -3,10 +3,10 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createTryonJob, getCatalogFromDb, getHistoryItems, getTryonJobById, initDb, syncCatalog } from "./db.js";
-import { filterSameSeries, filterSameSeriesWithColor, inferColor, inferColorToken, normalizeProductKey } from "../../shared/catalog-rules.mjs";
+import { filterSameSeries, filterSameSeriesWithColor, inferColor, normalizeProductKey } from "../../shared/catalog-rules.mjs";
 
 const app = express();
-const PORT = Number(process.env.PORT || 3000);
+const PORT = Number(process.env.PORT || 3100);
 const CATALOG_TTL_MS = 30000;
 
 const __filename = fileURLToPath(import.meta.url);
@@ -17,6 +17,12 @@ const SHARED_DIR = path.join(ROOT, "shared");
 const MD_DEMO_DIR = path.join(ROOT, "1.MDDEMO");
 const BE_DEMO_DIR = path.join(ROOT, "2.BEDEMO");
 const GENERATED_DIR = path.join(ROOT, "api", "generated");
+
+function setNoCacheHeaders(res) {
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
+  res.setHeader("Pragma", "no-cache");
+  res.setHeader("Expires", "0");
+}
 
 app.use((req, res, next) => {
   res.setHeader("Access-Control-Allow-Origin", "*");
@@ -31,18 +37,10 @@ app.use("/MDDEMO", express.static(MD_DEMO_DIR));
 app.use("/BEDEMO", express.static(BE_DEMO_DIR));
 app.use("/generated", express.static(GENERATED_DIR));
 app.use("/shared", express.static(SHARED_DIR, {
-  setHeaders(res) {
-    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
-    res.setHeader("Pragma", "no-cache");
-    res.setHeader("Expires", "0");
-  }
+  setHeaders: setNoCacheHeaders
 }));
 app.use("/", express.static(UI_DIR, {
-  setHeaders(res) {
-    res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
-    res.setHeader("Pragma", "no-cache");
-    res.setHeader("Expires", "0");
-  }
+  setHeaders: setNoCacheHeaders
 }));
 
 function loadLocalEnv() {
@@ -70,9 +68,7 @@ function listImages(dirPath) {
 const catalogCache = {
   stamp: 0,
   mdFiles: [],
-  beFiles: [],
-  models: [],
-  garments: []
+  beFiles: []
 };
 
 function sameFileList(a, b) {
@@ -105,8 +101,6 @@ async function getCatalog() {
   catalogCache.stamp = now;
   catalogCache.mdFiles = mdFiles;
   catalogCache.beFiles = beFiles;
-  catalogCache.models = models;
-  catalogCache.garments = garments;
   await syncCatalog(models, garments);
   return await getCatalogFromDb();
 }
@@ -177,7 +171,6 @@ app.post("/api/recommend", async (req, res) => {
   const { models, garments } = await getCatalog();
   const garmentId = String(req.body?.garmentId || "");
   const garment = garments.find((g) => g.id === garmentId) || null;
-  const colorToken = garment ? inferColorToken(garment.fileName) : "";
   const productMatched = garment ? filterSameSeries(models, garment) : models;
   const colorMatched = garment ? filterSameSeriesWithColor(productMatched, garment) : models;
   const candidates = garment ? colorMatched : models;
@@ -202,48 +195,42 @@ app.post("/api/recommend", async (req, res) => {
 
 app.post("/api/tryon", async (req, res) => {
   try {
-    const { models, garments } = await getCatalog();
-
-    const requestedModelFileName = String(req.body?.modelFileName || "");
+    const { garments } = await getCatalog();
     const requestedGarmentFileName = String(req.body?.garmentFileName || "");
-    const requestedModelId = String(req.body?.modelId || "");
     const requestedGarmentId = String(req.body?.garmentId || "");
 
-    const model = models.find((m) =>
-      (requestedModelFileName && m.fileName === requestedModelFileName) ||
-      (requestedModelId && m.id === requestedModelId)
-    ) || null;
     const garment = garments.find((g) =>
       (requestedGarmentFileName && g.fileName === requestedGarmentFileName) ||
       (requestedGarmentId && g.id === requestedGarmentId)
     ) || null;
 
-    if (!model || !garment) {
-      return res.status(400).json({ ok: false, error: "找不到模特或服飾圖。" });
+    if (!garment) {
+      return res.status(400).json({ ok: false, error: "找不到商品圖。" });
     }
 
-    if (!req.body?.selfieDataUrl) {
+    const selfieDataUrl = String(req.body?.selfieDataUrl || "");
+    if (!selfieDataUrl) {
       return res.status(400).json({ ok: false, error: "請先上傳自拍照再進行 AI 試穿。" });
     }
 
-    const beforeImage = model.imageUrl;
+    const beforeImage = selfieDataUrl;
     const job = await createTryonJob({
-      modelId: model.id,
-      modelFileName: model.fileName,
+      modelId: "SELFIE",
+      modelFileName: "__selfie__",
       garmentId: garment.id,
       garmentImage: garment.imageUrl,
       beforeImage,
       recommendedSize: req.body?.recommendedSize || "M",
-      selfieDataUrl: req.body?.selfieDataUrl
+      selfieDataUrl
     });
     return res.json({
       ok: true,
       jobId: job.id,
       status: job.status,
       beforeImage: job.beforeImage,
-      selectedModelId: model.id,
-      selectedModelFileName: model.fileName,
-      selectedModelName: model.name,
+      selectedModelId: null,
+      selectedModelFileName: null,
+      selectedModelName: null,
       selectedGarmentId: garment.id,
       selectedGarmentFileName: garment.fileName,
       selectedGarmentName: garment.name
@@ -272,7 +259,7 @@ app.get("/api/tryon/:jobId", async (req, res) => {
     beforeImage: job.beforeImage,
     afterImage: job.afterImage || job.beforeImage,
     provider: job.provider || (job.status === "failed" ? "fallback" : null),
-    warning: job.status === "failed" ? (job.errorMessage || "本機換臉失敗") : null
+    warning: job.status === "failed" ? (job.errorMessage || "本機換衣失敗") : null
   });
 });
 

@@ -233,6 +233,11 @@ export async function addHistoryItem(item) {
     `DELETE FROM tryon_history
      WHERE id NOT IN (SELECT id FROM tryon_history ORDER BY id DESC LIMIT 100)`
   );
+
+  await pool.query(
+    `DELETE FROM tryon_history
+     WHERE created_at < NOW() - INTERVAL '30 days'`
+  );
 }
 
 export async function getHistoryItems() {

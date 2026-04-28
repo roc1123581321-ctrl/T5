@@ -1,1 +1,1 @@
-window.__API_BASE__ = "";
+window.__API_BASE__ = "http://localhost:3100";

@@ -14,11 +14,11 @@ services:
     build:
       context: ./api
     environment:
-      PORT: 3000
+      PORT: 3100
       DATABASE_URL: postgresql://postgres:postgres@postgres:5432/tryon
       PGSSL: "false"
     ports:
-      - "3000:3000"
+      - "3100:3100"
     volumes:
       - ./1.MDDEMO:/app/../1.MDDEMO:ro
       - ./2.BEDEMO:/app/../2.BEDEMO:ro
@@ -34,11 +34,12 @@ services:
       DATABASE_URL: postgresql://postgres:postgres@postgres:5432/tryon
       PGSSL: "false"
       CONDA_EXE: C:\Users\u0815\miniconda3\Scripts\conda.exe
-      FFMPEG_BIN: C:\Users\u0815\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-8.0.1-full_build\bin
+      IDM_VTON_ENV: idm
+      IDM_VTON_MODEL_SOURCE: yisol/IDM-VTON
     volumes:
-      - ./1.MDDEMO:/app/../1.MDDEMO:ro
+      - ./2.BEDEMO:/app/../2.BEDEMO:ro
       - ./api/generated:/app/../api/generated
-      - ./facefusion:/app/../facefusion
+      - ./idm-vton:/app/../idm-vton
     depends_on:
       - postgres
       - api
@@ -47,7 +48,7 @@ services:
     build:
       context: ./ui
     ports:
-      - "8080:80"
+      - "8180:80"
     depends_on:
       - api
 

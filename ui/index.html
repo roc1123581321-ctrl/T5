@@ -5,41 +5,51 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>免費線上試衣體驗</title>
   <style>
-    :root { --bg:#f5f0ea; --panel:#fffaf4; --ink:#22313d; --muted:#66747e; --line:#e8dccf; --accent:#ca5f3f; --accent2:#9f4226; --soft:#fbe6ce; }
+    :root { --bg:#f5f0ea; --panel:#fffaf4; --ink:#22313d; --muted:#66747e; --line:#e8dccf; --accent:#ca5f3f; --accent2:#9f4226; --soft:#fbe6ce; --ok:#2f8a70; }
     *{box-sizing:border-box} body{margin:0;color:var(--ink);font-family:"Noto Sans TC","Microsoft JhengHei",sans-serif;background:radial-gradient(circle at 10% 0,#f9d9b0 0,transparent 35%),radial-gradient(circle at 95% 90%,#ecd7c1 0,transparent 36%),var(--bg)}
-    .wrap{width:min(1200px,94vw);margin:20px auto;display:grid;grid-template-columns:1.05fr 1.45fr;gap:14px}
-    .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 8px 25px rgba(34,49,61,.08)}
-    h1,h2,h3{margin:0 0 8px} h1{font-size:1.45rem} h2{font-size:1.02rem} .sub{margin:0;color:var(--muted);font-size:.9rem;line-height:1.55}
+    button,input,select{font:inherit}
+    .wrap{width:min(1220px,94vw);margin:20px auto;display:grid;grid-template-columns:1fr 1.3fr;gap:14px}
+    .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 8px 25px rgba(34,49,61,.08)}
+    h1,h2,h3{margin:0 0 8px} h1{font-size:1.55rem} h2{font-size:1.02rem} h3{font-size:.95rem}
+    .sub{margin:0;color:var(--muted);font-size:.92rem;line-height:1.6}
     .step{margin-top:10px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
     .step-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}.badge{font-size:.77rem;font-weight:700;color:#fff;background:linear-gradient(120deg,var(--accent),var(--accent2));padding:3px 8px;border-radius:999px}
-    .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px} label{font-size:.82rem;color:var(--muted);display:block;margin-bottom:4px}
-    input,select,button{width:100%;border:1px solid var(--line);border-radius:9px;padding:8px 9px;font-size:.92rem;font-family:inherit;background:#fff;color:var(--ink)}
-    button{cursor:pointer;background:linear-gradient(120deg,var(--accent),var(--accent2));color:#fff;border-color:var(--accent);font-weight:700} button.secondary{background:#fff;color:var(--accent)}
-    .result{margin-top:8px;background:var(--soft);border:1px dashed #e2c8aa;border-radius:10px;padding:10px;line-height:1.6;font-size:.9rem}
-    .small{font-size:.81rem;color:var(--muted)} .ok{color:#2f8a70;font-weight:700}
-    .models,.garments{display:grid;gap:8px}.models{grid-template-columns:repeat(2,1fr)}.garments{grid-template-columns:repeat(3,1fr)}
-    .card{border:1px solid var(--line);border-radius:10px;padding:8px;background:#fff}.card.active{border-color:var(--accent);box-shadow:0 0 0 2px rgba(202,95,63,.14)}
-    .thumb{width:100%;height:132px;object-fit:cover;border-radius:8px;background:#f2e8dc}.thumb.gar{height:110px}
+    .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+    .actions{display:flex;gap:8px;flex-wrap:wrap}
+    label{font-size:.82rem;color:var(--muted);display:block;margin-bottom:4px}
+    input,select,button{width:100%;border:1px solid var(--line);border-radius:10px;padding:9px 10px;background:#fff;color:var(--ink)}
+    button{cursor:pointer;background:linear-gradient(120deg,var(--accent),var(--accent2));color:#fff;border-color:var(--accent);font-weight:700}
+    button.secondary{background:#fff;color:var(--accent)}
+    button.ghost{background:#fff7ee;color:var(--accent2)}
+    button[disabled]{opacity:.55;cursor:not-allowed}
+    .result{margin-top:8px;background:var(--soft);border:1px dashed #e2c8aa;border-radius:10px;padding:10px;line-height:1.65;font-size:.9rem}
+    .small{font-size:.81rem;color:var(--muted)} .ok{color:var(--ok);font-weight:700}
+    .garments{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+    .card{border:1px solid var(--line);border-radius:10px;padding:8px;background:#fff;transition:.15s ease}
+    .card.active{border-color:var(--accent);box-shadow:0 0 0 2px rgba(202,95,63,.14)}
+    .thumb{width:100%;height:126px;object-fit:cover;border-radius:8px;background:#f2e8dc}
     .meta{font-size:.82rem;color:var(--muted);line-height:1.45}
     .preview-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.frame{border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden}
     .frame img{width:100%;display:block;aspect-ratio:3/4;object-fit:cover;background:#f3e7d7}
     .frame h3{font-size:.9rem;padding:8px;margin:0;border-bottom:1px solid var(--line);background:#fff7ee}
-    @media(max-width:980px){.wrap,.grid,.preview-grid{grid-template-columns:1fr}.garments{grid-template-columns:repeat(2,1fr)}}
+    .cta-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+    .recent-list{display:grid;gap:10px;margin-top:10px}.recent-card{border:1px solid var(--line);border-radius:10px;background:#fff;overflow:hidden}.recent-card .meta{padding:8px}.recent-grid{display:grid;grid-template-columns:1fr 1fr}.recent-grid img{width:100%;display:block;aspect-ratio:3/4;object-fit:cover;background:#f3e7d7}
+    @media(max-width:980px){.wrap,.grid,.preview-grid,.cta-grid{grid-template-columns:1fr}.garments{grid-template-columns:repeat(2,1fr)}}
   </style>
 </head>
 <body>
   <div class="wrap">
     <section class="panel">
       <h1>免費線上試衣體驗</h1>
-      <p class="sub">串接本機 FaceFusion + 分離資料夾：`1.MDDEMO`（實穿模板）與 `2.BEDEMO`（商品圖）。流程：1.尺寸推薦 2.模板推薦 3.固定底板姿勢，只換臉。</p>
+      <p class="sub">上傳本人照片、挑選商品圖，交給本機 IDM-VTON 生成試穿結果。這一版先專注在最短流程：選商品 → 上傳自拍 → 生成試穿 → 分享 / 加入購物車。</p>
 
       <div class="step">
-        <div class="step-head"><span class="badge">STEP 1</span><h2>先選商品（2.BEDEMO）</h2></div>
+        <div class="step-head"><span class="badge">STEP 1</span><h2>選擇商品</h2></div>
         <div id="garments" class="garments"></div>
       </div>
 
       <div class="step">
-        <div class="step-head"><span class="badge">STEP 2</span><h2>輸入身形（推薦符合 MD）</h2></div>
+        <div class="step-head"><span class="badge">STEP 2</span><h2>填寫基本身形</h2></div>
         <div class="grid">
           <div><label>身高 (cm)</label><input id="height" type="number" value="162" min="140" max="190"></div>
           <div><label>體重 (kg)</label><input id="weight" type="number" value="54" min="35" max="120"></div>
@@ -47,164 +57,116 @@
             <label>胸型</label>
             <select id="bustType"><option>極度脂肪型</option><option>偏脂肪混合型</option><option selected>偏乳腺混合型</option><option>極度乳腺型</option></select>
           </div>
-          <div><label>服飾版型</label><select id="garmentStyle"><option>貼身上衣</option><option>內著</option><option>套組</option></select></div>
+          <div>
+            <label>服飾類型</label>
+            <select id="garmentStyle"><option value="upper_body" selected>上半身</option><option value="dresses">洋裝</option><option value="lower_body">下半身</option></select>
+          </div>
         </div>
-        <div class="grid" style="margin-top:8px"><button id="sizeBtn">產生尺寸與模特推薦</button><button id="resetBtn" class="secondary">重設</button></div>
+        <div class="grid" style="margin-top:8px"><button id="sizeBtn">更新建議尺寸</button><button id="resetBtn" class="secondary">重設</button></div>
         <div id="sizeResult" class="result">尚未計算。</div>
       </div>
 
       <div class="step">
-        <div class="step-head"><span class="badge">STEP 3</span><h2>符合身材的 MD 實穿模板（1.MDDEMO）</h2></div>
-        <div id="modelStatus" class="small">載入中...</div>
-        <div id="models" class="models"></div>
+        <div class="step-head"><span class="badge">STEP 3</span><h2>上傳本人照片</h2></div>
+        <div class="grid">
+          <div><label>上傳自拍照</label><input id="faceUpload" type="file" accept="image/*"></div>
+          <div><label>商品描述（可微調）</label><input id="garmentPrompt" type="text" placeholder="例如：蕾絲黑色上半身內衣"></div>
+        </div>
+        <p id="uploadHint" class="small">建議上半身清楚、正面、光線足夠，生成結果會更穩定。</p>
       </div>
     </section>
 
     <section class="panel">
       <div class="step" style="margin-top:0">
-        <div class="step-head"><span class="badge">STEP 4</span><h2>上傳照片 + 固定姿勢換臉</h2></div>
-        <div class="grid">
-          <div><label>上傳自拍照</label><input id="faceUpload" type="file" accept="image/*"></div>
-          <div><label>顏色偏好</label><select id="garmentColor"></select></div>
-        </div>
-        <div class="grid" style="margin-top:8px"><button id="aiBtn">送出 AI 試穿</button></div>
+        <div class="step-head"><span class="badge">STEP 4</span><h2>開始 AI 換衣</h2></div>
+        <div class="actions"><button id="aiBtn">送出 AI 試穿</button></div>
         <p id="tryonInfo" class="small">尚未生成。</p>
 
         <div class="preview-grid">
-          <div class="frame"><h3>Before（原模特）</h3><img id="beforeImg" alt="before"></div>
-           <div class="frame"><h3>After（AI試穿）</h3><img id="afterImg" alt="after"></div>
-          </div>
-       </div>
+          <div class="frame"><h3>Before（使用者原圖）</h3><img id="beforeImg" alt="before"></div>
+          <div class="frame"><h3>After（AI 試穿結果）</h3><img id="afterImg" alt="after"></div>
+        </div>
+
+        <div class="cta-grid">
+          <button id="shareBtn" class="ghost" disabled>分享結果</button>
+          <button id="downloadBtn" class="secondary" disabled>下載圖片</button>
+          <button id="cartBtn" class="secondary" disabled>加入購物車</button>
+        </div>
+      </div>
+
+      <div class="step" style="margin-top:10px">
+        <div class="step-head"><span class="badge">RECENT</span><h2>最近 2 套試穿</h2></div>
+        <div id="recentResults" class="recent-list"><div class="small">尚無試穿結果。</div></div>
+      </div>
     </section>
   </div>
 
-  <script src="/config.js"></script>
+  <script src="./config.js"></script>
   <script type="module">
-    import { filterSameSeries, filterSameSeriesWithColor, inferColor, normalizeProductKey } from "/shared/catalog-rules.mjs";
-
-    const API_BASE = window.__API_BASE__ || (location.protocol === "file:" ? "http://localhost:3000" : "");
-    const MD_DEMO_BASE = location.protocol === "file:" ? "../1.MDDEMO/" : "/MDDEMO/";
-    const BE_DEMO_BASE = location.protocol === "file:" ? "../2.BEDEMO/" : "/BEDEMO/";
+    const API_BASE = window.__API_BASE__ || ((location.protocol === "file:" || location.port === "8180") ? "http://localhost:3100" : "");
+    const BE_DEMO_BASE = (location.protocol === "file:" || location.port === "8180") ? "../2.BEDEMO/" : "/BEDEMO/";
     const TRYON_POLL_MS = 3000;
-
-    function mdDemoSrc(fileName) {
-      if (location.protocol === "file:") return `${MD_DEMO_BASE}${fileName}`;
-      return `${MD_DEMO_BASE}${encodeURIComponent(fileName)}`;
-    }
 
     function beDemoSrc(fileName) {
       if (location.protocol === "file:") return `${BE_DEMO_BASE}${fileName}`;
       return `${BE_DEMO_BASE}${encodeURIComponent(fileName)}`;
     }
 
+    function resolveAssetUrl(url) {
+      const raw = String(url || "").trim();
+      if (!raw) return "";
+      if (raw.startsWith("data:") || raw.startsWith("blob:")) return raw;
+      if (/^https?:\/\//i.test(raw)) return raw;
+      if (raw.startsWith("/")) return `${API_BASE}${raw}`;
+      return raw;
+    }
+
     const els = {
-      height: document.getElementById("height"), weight: document.getElementById("weight"), bustType: document.getElementById("bustType"), garmentStyle: document.getElementById("garmentStyle"), garmentColor: document.getElementById("garmentColor"),
-      sizeBtn: document.getElementById("sizeBtn"), resetBtn: document.getElementById("resetBtn"), sizeResult: document.getElementById("sizeResult"), modelStatus: document.getElementById("modelStatus"),
-      models: document.getElementById("models"), garments: document.getElementById("garments"), faceUpload: document.getElementById("faceUpload"), aiBtn: document.getElementById("aiBtn"),
-      beforeImg: document.getElementById("beforeImg"), afterImg: document.getElementById("afterImg"), tryonInfo: document.getElementById("tryonInfo")
+      garments: document.getElementById("garments"),
+      height: document.getElementById("height"),
+      weight: document.getElementById("weight"),
+      bustType: document.getElementById("bustType"),
+      garmentStyle: document.getElementById("garmentStyle"),
+      garmentPrompt: document.getElementById("garmentPrompt"),
+      sizeBtn: document.getElementById("sizeBtn"),
+      resetBtn: document.getElementById("resetBtn"),
+      sizeResult: document.getElementById("sizeResult"),
+      faceUpload: document.getElementById("faceUpload"),
+      beforeImg: document.getElementById("beforeImg"),
+      afterImg: document.getElementById("afterImg"),
+      aiBtn: document.getElementById("aiBtn"),
+      tryonInfo: document.getElementById("tryonInfo"),
+      uploadHint: document.getElementById("uploadHint"),
+      recentResults: document.getElementById("recentResults"),
+      shareBtn: document.getElementById("shareBtn"),
+      downloadBtn: document.getElementById("downloadBtn"),
+      cartBtn: document.getElementById("cartBtn")
     };
 
-    const state = { models: [], garments: [], selectedModel: null, lockedModelFileName: "", selectedGarment: null, selfieDataUrl: null, recommendedSize: "M", fitScore: 0, backendReady: false, tryonBusy: false };
+    const state = {
+      garments: [],
+      selectedGarment: null,
+      selfieDataUrl: null,
+      recommendedSize: "M",
+      fitScore: 0,
+      backendReady: false,
+      tryonBusy: false,
+      recentResults: [],
+      lastResultImage: ""
+    };
 
-    function findModelByFileName(fileName) {
-      return state.models.find((m) => m.fileName === fileName) || null;
+    function inferColor(name) {
+      const text = String(name || "");
+      if (text.includes("黑") || text.includes("酒黑")) return "黑色";
+      if (text.includes("紅")) return "紅色";
+      if (text.includes("白")) return "白色";
+      if (text.includes("藍")) return "藍色";
+      if (text.includes("膚") || text.includes("裸")) return "膚色";
+      return "未標示";
     }
 
-    function getLockedModel() {
-      return state.lockedModelFileName ? findModelByFileName(state.lockedModelFileName) : null;
-    }
-
-    function getSeriesGarments(garment) {
-      if (!garment) return [];
-      return filterSameSeries(state.garments, garment);
-    }
-
-    function updateGarmentColorOptions() {
-      const seriesGarments = getSeriesGarments(state.selectedGarment);
-      const seriesModels = filterSameSeries(state.models, state.selectedGarment);
-      const options = seriesGarments.length ? seriesGarments : state.selectedGarment ? [state.selectedGarment] : [];
-      const currentValue = state.selectedGarment ? state.selectedGarment.fileName : "";
-      els.garmentColor.innerHTML = "";
-      options.forEach((g) => {
-        const available = seriesModels.some((m) => inferColor(m.fileName || m.name) === g.color);
-        const option = document.createElement("option");
-        option.value = g.fileName;
-        option.textContent = available ? `${g.color}｜${g.name}` : `${g.color}｜${g.name}（無對應試穿底板）`;
-        option.disabled = !available;
-        els.garmentColor.appendChild(option);
-      });
-      if (currentValue) {
-        els.garmentColor.value = currentValue;
-      }
-      if (els.garmentColor.value !== currentValue) {
-        const firstAvailable = options.find((g) => seriesModels.some((m) => inferColor(m.fileName || m.name) === g.color));
-        if (firstAvailable) {
-          els.garmentColor.value = firstAvailable.fileName;
-          state.selectedGarment = firstAvailable;
-        }
-      }
-    }
-
-    function rankModelsByBody(models, body) {
-      return [...models]
-        .map((m) => ({
-          ...m,
-          dist: Math.abs(m.height - body.height) * 0.55 + Math.abs(m.weight - body.weight) * 0.9 + (m.chest === body.bustType ? 0 : 6)
-        }))
-        .sort((a, b) => a.dist - b.dist);
-    }
-
-    function getEffectiveModel() {
-      return getLockedModel() || state.selectedModel || null;
-    }
-
-    function setImageSrc(img, src) {
-      const next = src || "";
-      if (img.getAttribute("src") !== next) {
-        img.src = next;
-      }
-    }
-
-    function updateSizeResult() {
-      const height = Number(els.height.value) || 0;
-      const weight = Number(els.weight.value) || 0;
-      const bmi = height > 0 ? weight / Math.pow(height / 100, 2) : 0;
-      const model = getEffectiveModel();
-      const lockText = state.lockedModelFileName ? "（已鎖定）" : "";
-      els.sizeResult.innerHTML = `<span class='ok'>推薦尺寸：${state.recommendedSize}</span><br>體型分數：${state.fitScore}（BMI ${bmi.toFixed(1)}）<br>已選商品：${state.selectedGarment ? state.selectedGarment.name : "-"}<br>目前模板：${model ? `${model.name} (${model.baseSize})${lockText}` : "-"}`;
-    }
-
-    function canExportCanvas() {
-      return location.protocol !== "file:";
-    }
-
-    async function apiFetch(path, options) {
-      const resp = await fetch(`${API_BASE}${path}`, options);
-      return resp;
-    }
-
-    function localBootstrap() {
-      return {
-        models: [
-          { id: "MD1", name: "Janet", imageUrl: mdDemoSrc("Janet_170cm_71kg_38-85.jpg"), height: 170, weight: 71, chest: "未知", baseSize: "38-85" },
-          { id: "MD2", name: "Vanessa", imageUrl: mdDemoSrc("Vanessa_167cm_57kg_32-70.jpg"), height: 167, weight: 57, chest: "未知", baseSize: "32-70" }
-        ],
-        garments: [
-          { id: "G1", name: "商品圖_01", imageUrl: beDemoSrc("商品圖_01.png"), style: "商品", color: "未標示" },
-          { id: "G2", name: "商品圖_02", imageUrl: beDemoSrc("商品圖_02.JPG"), style: "商品", color: "未標示" },
-          { id: "G3", name: "商品圖_03", imageUrl: beDemoSrc("商品圖_03.jpg"), style: "商品", color: "未標示" },
-          { id: "G4", name: "商品圖_04", imageUrl: beDemoSrc("商品圖_04.jpg"), style: "商品", color: "未標示" }
-        ]
-      };
-    }
-
-    function calcLocalSize(height, weight, bustType) {
-      const adjust = {
-        "極度脂肪型": 0.8,
-        "偏脂肪混合型": 0.4,
-        "偏乳腺混合型": 0,
-        "極度乳腺型": -0.35
-      };
+    function calcSize(height, weight, bustType) {
+      const adjust = { "極度脂肪型": 0.8, "偏脂肪混合型": 0.4, "偏乳腺混合型": 0, "極度乳腺型": -0.35 };
       const fitScore = (height - 150) * 0.26 + (weight - 45) * 0.48 + (adjust[bustType] || 0);
       let size = "S";
       if (fitScore >= 16) size = "XL";
@@ -212,6 +174,89 @@
       else if (fitScore >= 8) size = "M";
       else if (fitScore < 5.5) size = "XS";
       return { size, fitScore: Math.round(fitScore * 10) / 10 };
+    }
+
+    function updateSizeResult() {
+      const height = Number(els.height.value) || 0;
+      const weight = Number(els.weight.value) || 0;
+      const bmi = height > 0 ? weight / Math.pow(height / 100, 2) : 0;
+      els.sizeResult.innerHTML = `<span class='ok'>建議尺寸：${state.recommendedSize}</span><br>體型分數：${state.fitScore}（BMI ${bmi.toFixed(1)}）<br>已選商品：${state.selectedGarment ? state.selectedGarment.name : "-"}<br>此建議只作為商品尺寸參考，不再限制 AI 試穿。`;
+    }
+
+    function setImageSrc(img, src) {
+      const next = src || "";
+      if (img.getAttribute("src") !== next) img.src = next;
+    }
+
+    function renderRecentResults() {
+      if (!state.recentResults.length) {
+        els.recentResults.innerHTML = '<div class="small">尚無試穿結果。</div>';
+        return;
+      }
+      els.recentResults.innerHTML = state.recentResults.slice(0, 2).map((item) => `
+        <div class="recent-card">
+          <div class="meta"><strong>${item.garmentName}</strong><br><span class="small">尺寸 ${item.recommendedSize || "-"}</span></div>
+          <div class="recent-grid">
+            <img src="${item.beforeImage}" alt="before">
+            <img src="${item.afterImage}" alt="after">
+          </div>
+        </div>`).join("");
+    }
+
+    function pushRecentResult(item) {
+      state.recentResults = [item, ...state.recentResults].slice(0, 2);
+      renderRecentResults();
+    }
+
+    function renderGarments() {
+      els.garments.innerHTML = "";
+      state.garments.forEach((g) => {
+        const d = document.createElement("div");
+        d.className = `card${state.selectedGarment && state.selectedGarment.id === g.id ? " active" : ""}`;
+        d.innerHTML = `<img class='thumb' src='${resolveAssetUrl(g.imageUrl)}' alt='${g.name}'><strong>${g.name}</strong><div class='meta'>${g.style || "商品"} / ${g.color || inferColor(g.name)}</div><button class='secondary' style='margin-top:6px'>選這件商品</button>`;
+        const choose = () => {
+          state.selectedGarment = g;
+          if (!els.garmentPrompt.value.trim()) {
+            els.garmentPrompt.value = `${g.color || inferColor(g.name)} ${g.name}`.trim();
+          }
+          renderGarments();
+          updateSizeResult();
+        };
+        d.onclick = choose;
+        d.querySelector("button").onclick = (event) => {
+          event.stopPropagation();
+          choose();
+        };
+        els.garments.appendChild(d);
+      });
+    }
+
+    async function apiFetch(path, options) {
+      return await fetch(`${API_BASE}${path}`, options);
+    }
+
+    async function loadImage(url) {
+      return await new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => reject(new Error(`無法讀取圖片：${url}`));
+        img.src = url;
+      });
+    }
+
+    function localBootstrap() {
+      return {
+        garments: [
+          { id: "G1", name: "隱形舒眠內衣組青藍色", imageUrl: beDemoSrc("隱形舒眠內衣組青藍色.png"), style: "商品", color: "青藍色", fileName: "隱形舒眠內衣組青藍色.png" },
+          { id: "G2", name: "隱形舒眠內衣組黑色", imageUrl: beDemoSrc("隱形舒眠內衣組黑色.png"), style: "商品", color: "黑色", fileName: "隱形舒眠內衣組黑色.png" },
+          { id: "G3", name: "隱形舒眠內衣組皮膚色", imageUrl: beDemoSrc("隱形舒眠內衣組皮膚色.webp"), style: "商品", color: "皮膚色", fileName: "隱形舒眠內衣組皮膚色.webp" },
+          { id: "G4", name: "裸感冰絲前開內衣黑色", imageUrl: beDemoSrc("裸感冰絲前開內衣黑色.png"), style: "商品", color: "黑色", fileName: "裸感冰絲前開內衣黑色.png" },
+          { id: "G5", name: "裸感冰絲前開內衣酒紅色", imageUrl: beDemoSrc("裸感冰絲前開內衣酒紅色.png"), style: "商品", color: "酒紅色", fileName: "裸感冰絲前開內衣酒紅色.png" },
+          { id: "G6", name: "裸感冰絲前開內衣膚色", imageUrl: beDemoSrc("裸感冰絲前開內衣膚色.png"), style: "商品", color: "膚色", fileName: "裸感冰絲前開內衣膚色.png" },
+          { id: "G7", name: "絲絨女神內衣組紅色", imageUrl: beDemoSrc("絲絨女神內衣組紅色.webp"), style: "商品", color: "紅色", fileName: "絲絨女神內衣組紅色.webp" },
+          { id: "G8", name: "絲絨女神內衣組黑色", imageUrl: beDemoSrc("絲絨女神內衣組黑色.webp"), style: "商品", color: "黑色", fileName: "絲絨女神內衣組黑色.webp" }
+        ]
+      };
     }
 
     async function fetchBootstrap() {
@@ -224,257 +269,25 @@
         }
       } catch (_) {
       }
-
       if (!json) {
         json = localBootstrap();
         state.backendReady = false;
       }
-
-      state.models = json.models || [];
-      state.garments = json.garments || [];
-      state.selectedModel = state.models[0] || null;
+      state.garments = (json.garments || []).map((g) => ({
+        ...g,
+        imageUrl: resolveAssetUrl(g.imageUrl)
+      }));
       state.selectedGarment = state.garments[0] || null;
-      updateGarmentColorOptions();
-      renderModels(state.models);
-      renderGarments(state.garments);
-      syncPreview();
-      els.modelStatus.textContent = state.backendReady
-        ? `已連線後端，先選商品再推薦 ${state.models.length} 位模板（商品 ${state.garments.length} 件）`
-        : `示範模式：未連線後端，使用本機圖片 ${state.models.length} 位模特與 ${state.garments.length} 件服飾`;
-
-      els.aiBtn.disabled = !state.backendReady;
-      if (!state.backendReady) {
-        els.tryonInfo.textContent = "AI 試穿需啟動後端（http://localhost:3000），將使用本機 FaceFusion 換臉。";
-      }
-
-    }
-
-    function renderModels(list) {
-      els.models.innerHTML = "";
-      list.forEach((m) => {
-        const d = document.createElement("div");
-        d.className = `card${getEffectiveModel() && getEffectiveModel().fileName === m.fileName ? " active" : ""}`;
-        d.innerHTML = `<img class='thumb' src='${m.imageUrl}' alt='${m.name}'><strong>${m.name} (${m.baseSize})</strong><div class='meta'>${m.id} / ${m.height}cm / ${m.weight}kg</div><div class='meta'>胸型:${m.chest} / 基準:${m.baseSize}</div><button class='secondary' style='margin-top:6px'>選擇模特</button>`;
-        const lockModel = () => {
-          state.selectedModel = m;
-          state.lockedModelFileName = m.fileName;
-          renderModels(list);
-          syncPreview();
-          updateSizeResult();
-          els.modelStatus.textContent = `已從 STEP 3 鎖定模板：${m.name} (${m.baseSize})`;
-        };
-        d.onclick = lockModel;
-        d.querySelector("button").onclick = (event) => {
-          event.stopPropagation();
-          lockModel();
-        };
-        els.models.appendChild(d);
-      });
-    }
-
-    function renderGarments(list) {
-      els.garments.innerHTML = "";
-      list.forEach((g) => {
-        const d = document.createElement("div");
-        d.className = `card${state.selectedGarment && state.selectedGarment.id === g.id ? " active" : ""}`;
-        d.innerHTML = `<img class='thumb gar' src='${g.imageUrl}' alt='${g.name}'><strong>${g.name}</strong><div class='meta'>${g.style} / ${g.color}</div><button class='secondary' style='margin-top:6px'>選這件商品</button>`;
-        d.querySelector("button").onclick = async () => {
-          state.selectedGarment = g;
-          state.lockedModelFileName = "";
-          updateGarmentColorOptions();
-          renderGarments(list);
-          await recommend();
-          syncPreview();
-        };
-        els.garments.appendChild(d);
-      });
-    }
-
-    async function recommend() {
-      const body = { height: Number(els.height.value), weight: Number(els.weight.value), bustType: els.bustType.value };
-      const baseFilteredModels = filterSameSeriesWithColor(state.models, state.selectedGarment);
-      let rankedModels = rankModelsByBody(baseFilteredModels, body);
-
-      if (state.backendReady) {
-        const resp = await apiFetch("/api/recommend", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ...body, garmentId: state.selectedGarment ? state.selectedGarment.id : null })
-        });
-        const json = await resp.json();
-        state.recommendedSize = json.recommendedSize || "M";
-        state.fitScore = json.fitScore || 0;
-        const serverFilteredModels = filterSameSeriesWithColor(json.rankedModels || [], state.selectedGarment);
-        if (serverFilteredModels.length) {
-          rankedModels = rankModelsByBody(serverFilteredModels, body);
-        }
-        const modeText = baseFilteredModels.length ? "已依商品與顏色篩選模板" : "目前顏色沒有可用試穿底板";
-        els.modelStatus.textContent = rankedModels.length
-          ? `${modeText}，候選 ${rankedModels.length} 位；請在 STEP 3 再點一次要鎖定的 MD`
-          : "目前選定顏色沒有對應試穿底板，請改選同系列其他可用顏色。";
-      } else {
-        const local = calcLocalSize(body.height, body.weight, body.bustType);
-        state.recommendedSize = local.size;
-        state.fitScore = local.fitScore;
-        rankedModels = rankModelsByBody(baseFilteredModels, body);
-      }
-
-      if (rankedModels.length) {
-        const preserved = state.selectedModel
-          ? rankedModels.find((m) => m.id === state.selectedModel.id)
-          : null;
-        state.selectedModel = preserved || rankedModels[0];
-        if (state.lockedModelFileName) {
-          const lockedInCandidates = rankedModels.find((m) => m.fileName === state.lockedModelFileName);
-          if (!lockedInCandidates) {
-            els.modelStatus.textContent = `原本鎖定的模板不在目前候選中，已改用推薦模板：${state.selectedModel.name} (${state.selectedModel.baseSize})；若要試穿，請在 STEP 3 重新鎖定`;
-            state.lockedModelFileName = "";
-          }
-        }
-        renderModels(rankedModels);
-      } else {
-        state.selectedModel = null;
-        state.lockedModelFileName = "";
-        renderModels([]);
+      renderGarments();
+      renderRecentResults();
+      if (state.selectedGarment) {
+        els.garmentPrompt.value = `${state.selectedGarment.color || inferColor(state.selectedGarment.name)} ${state.selectedGarment.name}`.trim();
       }
       updateSizeResult();
-      syncPreview();
-    }
-
-    async function loadImage(url) {
-      return await new Promise((resolve, reject) => {
-        const img = new Image();
-        if (location.protocol !== "file:") img.crossOrigin = "anonymous";
-        img.onload = () => resolve(img);
-        img.onerror = () => reject(new Error(`無法讀取圖片：${url}`));
-        img.src = url;
-      });
-    }
-
-    async function buildLocalTryOnPreview() {
-      const modelImg = await loadImage(state.selectedModel.imageUrl);
-      const garmentImg = await loadImage(state.selectedGarment.imageUrl);
-      const canvas = document.createElement("canvas");
-      canvas.width = 1024;
-      canvas.height = 1365;
-      const ctx = canvas.getContext("2d");
-
-      ctx.drawImage(modelImg, 0, 0, canvas.width, canvas.height);
-
-      const gw = canvas.width * 0.78;
-      const gh = canvas.height * 0.78;
-      const gx = (canvas.width - gw) / 2;
-      const gy = canvas.height * 0.18;
-      ctx.globalAlpha = 0.28;
-      ctx.drawImage(garmentImg, gx, gy, gw, gh);
-      ctx.globalAlpha = 1;
-
-      if (state.selfieDataUrl) {
-        const selfie = await loadImage(state.selfieDataUrl);
-        const fw = 220;
-        const fh = 220;
-        const fx = canvas.width / 2 - fw / 2;
-        const fy = 105;
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(canvas.width / 2, fy + fh / 2, fw / 2, 0, Math.PI * 2);
-        ctx.clip();
-        ctx.drawImage(selfie, fx, fy, fw, fh);
-        ctx.restore();
-      }
-
-      ctx.fillStyle = "rgba(22,33,44,0.72)";
-      ctx.fillRect(18, canvas.height - 70, 540, 46);
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 24px sans-serif";
-      ctx.fillText(`DEMO TRY-ON | ${state.selectedGarment.name} | Size ${state.recommendedSize}`, 28, canvas.height - 38);
-
-      return canvas.toDataURL("image/png");
-    }
-
-    function syncPreview() {
-      const model = getEffectiveModel();
-      const src = model ? model.imageUrl : "";
-      setImageSrc(els.beforeImg, src);
-      setImageSrc(els.afterImg, src);
-    }
-
-    async function runTryOn() {
-      const model = getLockedModel();
-      if (!state.selectedGarment) return;
-      if (state.tryonBusy) return;
-      if (!model) {
-        els.tryonInfo.textContent = "請先在 STEP 3 點選並鎖定正確的 MD 模板，再送出 AI 試穿。";
-        return;
-      }
-      if (!state.selfieDataUrl) {
-        els.tryonInfo.textContent = "請先上傳自拍照，再執行 AI 換臉試穿。";
-        return;
-      }
-
-      if (!state.backendReady) {
-        els.tryonInfo.textContent = "目前未連線後端，無法執行 AI 換臉試穿。請啟動 API 後使用 http://localhost:3000 開啟。";
-        return;
-      }
-
-      state.tryonBusy = true;
-      els.aiBtn.disabled = true;
-      setImageSrc(els.beforeImg, model.imageUrl);
-      setImageSrc(els.afterImg, model.imageUrl);
-      els.tryonInfo.textContent = `AI 生成中，固定 ${model.name} (${model.baseSize}) 的姿勢與身形，只換臉...`;
-      const payload = {
-        modelId: model.id,
-        modelFileName: model.fileName,
-        garmentId: state.selectedGarment.id,
-        garmentFileName: state.selectedGarment.fileName,
-        garmentStyle: els.garmentStyle.value,
-        garmentColor: els.garmentColor.value,
-        recommendedSize: state.recommendedSize,
-        selfieDataUrl: state.selfieDataUrl,
-        userProfile: { height: Number(els.height.value), weight: Number(els.weight.value), bustType: els.bustType.value }
-      };
-
-      try {
-        const resp = await apiFetch("/api/tryon", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-        const json = await resp.json();
-        if (!json.ok) {
-          els.tryonInfo.textContent = `失敗：${json.error || "AI API 錯誤"}`;
-          return;
-        }
-
-        setImageSrc(els.beforeImg, json.beforeImage);
-        els.tryonInfo.textContent = `已排隊（Job #${json.jobId}），固定底板：${json.selectedModelName} / ${json.selectedModelFileName}，只換臉，等待 AI 產生...`;
-
-        const started = Date.now();
-        while (Date.now() - started < 15 * 60 * 1000) {
-          await new Promise((r) => setTimeout(r, TRYON_POLL_MS));
-          const jResp = await apiFetch(`/api/tryon/${json.jobId}`);
-          const j = await jResp.json();
-          if (!j.ok) {
-            els.tryonInfo.textContent = `失敗：${j.error || "工作查詢失敗"}`;
-            return;
-          }
-
-          if (j.status === "completed") {
-            setImageSrc(els.afterImg, j.afterImage);
-            els.tryonInfo.textContent = `完成，固定底板：${j.selectedModelFileName || "未知"}，本次只換臉，供應商：${j.provider}`;
-            return;
-          }
-
-          if (j.status === "failed") {
-            setImageSrc(els.afterImg, j.afterImage || j.beforeImage);
-            els.tryonInfo.textContent = `完成，固定底板：${j.selectedModelFileName || "未知"}（${j.warning || "本機換臉失敗，已回傳原圖。"}）`;
-            return;
-          }
-
-          els.tryonInfo.textContent = `AI 生成中（${j.status}）... 固定底板：${j.selectedModelFileName || json.selectedModelFileName || "未知"}，只換臉`;
-        }
-
-        els.tryonInfo.textContent = "等待逾時，請稍後至歷史紀錄查看結果。";
-      } finally {
-        state.tryonBusy = false;
-        els.aiBtn.disabled = !state.backendReady;
-      }
+      els.tryonInfo.textContent = state.backendReady
+        ? "已連線本機後端，可直接上傳自拍照並送出 AI 試穿。"
+        : "示範模式：尚未連線後端，目前只能預覽商品與照片，無法真正送出換衣。";
+      els.aiBtn.disabled = false;
     }
 
     async function fileToCompressedDataUrl(file) {
@@ -484,62 +297,187 @@
         rd.onerror = () => reject(new Error("讀取圖片失敗"));
         rd.readAsDataURL(file);
       });
-
       const img = await loadImage(original);
-      const maxSide = 768;
+      const maxSide = 1024;
       const ratio = Math.min(1, maxSide / Math.max(img.width, img.height));
       const w = Math.max(1, Math.round(img.width * ratio));
       const h = Math.max(1, Math.round(img.height * ratio));
-
       const canvas = document.createElement("canvas");
       canvas.width = w;
       canvas.height = h;
       const ctx = canvas.getContext("2d");
       ctx.drawImage(img, 0, 0, w, h);
-      return canvas.toDataURL("image/jpeg", 0.82);
+      return canvas.toDataURL("image/jpeg", 0.85);
+    }
+
+    function updateActionButtons(enabled) {
+      els.shareBtn.disabled = !enabled;
+      els.downloadBtn.disabled = !enabled;
+      els.cartBtn.disabled = !enabled;
+    }
+
+    async function runTryOn() {
+      if (!state.selectedGarment) {
+        els.tryonInfo.textContent = "請先選擇商品。";
+        return;
+      }
+      if (!state.selfieDataUrl) {
+        els.tryonInfo.textContent = "請先上傳自拍照。";
+        return;
+      }
+      if (!state.backendReady) {
+        els.tryonInfo.textContent = "目前未連線後端，請先啟動 API（http://localhost:3100）。";
+        return;
+      }
+      if (state.tryonBusy) return;
+
+      state.tryonBusy = true;
+      els.aiBtn.disabled = true;
+      updateActionButtons(false);
+      setImageSrc(els.beforeImg, state.selfieDataUrl);
+      setImageSrc(els.afterImg, state.selfieDataUrl);
+      els.tryonInfo.textContent = "AI 試穿生成中，請稍候...";
+
+      const payload = {
+        garmentId: state.selectedGarment.id,
+        garmentFileName: state.selectedGarment.fileName,
+        garmentStyle: els.garmentStyle.value,
+        garmentPrompt: els.garmentPrompt.value.trim(),
+        recommendedSize: state.recommendedSize,
+        selfieDataUrl: state.selfieDataUrl,
+        userProfile: {
+          height: Number(els.height.value),
+          weight: Number(els.weight.value),
+          bustType: els.bustType.value
+        }
+      };
+
+      try {
+        const resp = await apiFetch("/api/tryon", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const json = await resp.json();
+        if (!json.ok) {
+          els.tryonInfo.textContent = `失敗：${json.error || "AI API 錯誤"}`;
+          return;
+        }
+
+        setImageSrc(els.beforeImg, resolveAssetUrl(json.beforeImage || state.selfieDataUrl));
+        els.tryonInfo.textContent = "已送出 AI 試穿，正在處理中...";
+
+        const started = Date.now();
+        while (Date.now() - started < 20 * 60 * 1000) {
+          await new Promise((r) => setTimeout(r, TRYON_POLL_MS));
+          const jResp = await apiFetch(`/api/tryon/${json.jobId}`);
+          const j = await jResp.json();
+          if (!j.ok) {
+            els.tryonInfo.textContent = `失敗：${j.error || "工作查詢失敗"}`;
+            return;
+          }
+          if (j.status === "completed") {
+            setImageSrc(els.afterImg, resolveAssetUrl(j.afterImage));
+            state.lastResultImage = resolveAssetUrl(j.afterImage);
+            els.tryonInfo.textContent = "AI 試穿已完成。";
+            updateActionButtons(true);
+            pushRecentResult({
+              garmentName: state.selectedGarment ? state.selectedGarment.name : "試穿結果",
+              recommendedSize: state.recommendedSize,
+              beforeImage: resolveAssetUrl(j.beforeImage),
+              afterImage: resolveAssetUrl(j.afterImage)
+            });
+            return;
+          }
+          if (j.status === "failed") {
+            setImageSrc(els.afterImg, resolveAssetUrl(j.afterImage || j.beforeImage));
+            state.lastResultImage = resolveAssetUrl(j.afterImage || j.beforeImage);
+            els.tryonInfo.textContent = j.warning || "AI 試穿未成功，已回傳原圖。";
+            updateActionButtons(Boolean(state.lastResultImage));
+            pushRecentResult({
+              garmentName: state.selectedGarment ? state.selectedGarment.name : "試穿結果",
+              recommendedSize: state.recommendedSize,
+              beforeImage: resolveAssetUrl(j.beforeImage),
+              afterImage: resolveAssetUrl(j.afterImage || j.beforeImage)
+            });
+            return;
+          }
+        }
+        els.tryonInfo.textContent = "等待逾時，請稍後再試。";
+      } finally {
+        state.tryonBusy = false;
+        els.aiBtn.disabled = false;
+      }
     }
 
     els.faceUpload.addEventListener("change", async (e) => {
-      const f = e.target.files && e.target.files[0];
-      if (!f) return;
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
       try {
-        state.selfieDataUrl = await fileToCompressedDataUrl(f);
-        els.tryonInfo.textContent = "自拍已上傳（已壓縮），可送出 AI 試穿。";
+        state.selfieDataUrl = await fileToCompressedDataUrl(file);
+        setImageSrc(els.beforeImg, state.selfieDataUrl);
+        setImageSrc(els.afterImg, state.selfieDataUrl);
+        els.uploadHint.textContent = "自拍已上傳並壓縮完成，可以直接送出 AI 試穿。";
+        els.tryonInfo.textContent = "已準備好自拍照，請確認商品後開始生成。";
       } catch (err) {
         els.tryonInfo.textContent = `上傳失敗：${err.message}`;
       }
     });
 
-    els.sizeBtn.onclick = recommend;
-    els.resetBtn.onclick = async () => {
+    els.sizeBtn.onclick = () => {
+      const { size, fitScore } = calcSize(Number(els.height.value), Number(els.weight.value), els.bustType.value);
+      state.recommendedSize = size;
+      state.fitScore = fitScore;
+      updateSizeResult();
+    };
+
+    els.resetBtn.onclick = () => {
       els.height.value = 162;
       els.weight.value = 54;
       els.bustType.value = "偏乳腺混合型";
-      els.garmentStyle.value = "貼身上衣";
-      state.selectedGarment = state.garments[0] || null;
-      state.lockedModelFileName = "";
-      updateGarmentColorOptions();
-      renderGarments(state.garments);
-      await recommend();
+      els.garmentStyle.value = "upper_body";
+      state.recommendedSize = "M";
+      state.fitScore = 0;
+      updateSizeResult();
     };
-    els.garmentColor.onchange = async (e) => {
-      const nextFileName = String(e.target.value || "");
-      const nextGarment = state.garments.find((g) => g.fileName === nextFileName) || null;
-      if (!nextGarment || (state.selectedGarment && nextGarment.fileName === state.selectedGarment.fileName)) return;
-      state.selectedGarment = nextGarment;
-      state.lockedModelFileName = "";
-      updateGarmentColorOptions();
-      renderGarments(state.garments);
-      await recommend();
-      syncPreview();
-    };
+
     els.aiBtn.onclick = runTryOn;
+    els.shareBtn.onclick = async () => {
+      if (!state.lastResultImage) return;
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: "我的 AI 試穿結果", text: "看看我的線上試衣結果", url: state.lastResultImage });
+          return;
+        } catch (_) {
+        }
+      }
+      await navigator.clipboard.writeText(state.lastResultImage);
+      els.tryonInfo.textContent = "已複製結果圖片連結。";
+    };
+    els.downloadBtn.onclick = () => {
+      if (!state.lastResultImage) return;
+      const a = document.createElement("a");
+      a.href = state.lastResultImage;
+      a.download = `tryon-result-${Date.now()}.png`;
+      a.click();
+    };
+    els.cartBtn.onclick = () => {
+      if (!state.selectedGarment) return;
+      const cartItems = JSON.parse(localStorage.getItem("demo-cart-items") || "[]");
+      cartItems.unshift({ id: state.selectedGarment.id, name: state.selectedGarment.name, addedAt: new Date().toISOString() });
+      localStorage.setItem("demo-cart-items", JSON.stringify(cartItems.slice(0, 10)));
+      els.tryonInfo.textContent = `已將「${state.selectedGarment.name}」加入購物車示範清單。`;
+    };
+
     (async () => {
       try {
+        const local = calcSize(Number(els.height.value), Number(els.weight.value), els.bustType.value);
+        state.recommendedSize = local.size;
+        state.fitScore = local.fitScore;
         await fetchBootstrap();
-        await recommend();
+        updateSizeResult();
       } catch (err) {
-        els.modelStatus.textContent = err.message;
+        els.tryonInfo.textContent = err.message;
       }
     })();
   </script>

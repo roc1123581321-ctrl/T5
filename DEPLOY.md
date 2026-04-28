@@ -3,7 +3,7 @@
 ## Architecture
 - `ui`: static web (Nginx)
 - `api`: Node.js REST API (job queue entry, catalog, recommend, history)
-- `worker`: Node.js background worker (consumes queued jobs and runs FaceFusion)
+- `worker`: Node.js background worker (consumes queued jobs and runs local IDM-VTON)
 - `postgresql`: persistent data store
 
 ## Environment Variables
@@ -30,14 +30,14 @@ docker compose up --build
 ```
 
 Services:
-- UI: `http://localhost:8080`
-- API: `http://localhost:3000`
+- UI: `http://localhost:8180`
+- API: `http://localhost:3100`
 - PostgreSQL: `localhost:5432`
 
 ## Production split deployment suggestion
 1. Deploy `ui` container to static/web hosting.
 2. Deploy `api` container to app service.
-3. Deploy `worker` container to compute node (with FaceFusion runtime and required model files).
+3. Deploy `worker` container to compute node (with IDM-VTON runtime, checkpoints, and required model files).
 4. Use managed PostgreSQL (Neon/Supabase/RDS).
 5. Set `ui/config.js` `window.__API_BASE__` to API public URL.
 

@@ -7,6 +7,6 @@ RUN npm ci --omit=dev
 
 COPY src ./src
 
-EXPOSE 3000
+EXPOSE 3100
 
 CMD ["npm", "start"]

@@ -1,9 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { spawn } from "node:child_process";
-import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
-import sharp from "sharp";
 import {
   addHistoryItem,
   initDb,
@@ -15,17 +13,15 @@ import {
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT = path.resolve(__dirname, "..", "..");
-const MD_DEMO_DIR = path.join(ROOT, "1.MDDEMO");
+const BE_DEMO_DIR = path.join(ROOT, "2.BEDEMO");
 const GEN_DIR = path.join(ROOT, "api", "generated");
-const GEN_CACHE_DIR = path.join(GEN_DIR, "cache");
-const FACEFUSION_DIR = path.join(ROOT, "facefusion");
+const IDM_VTON_DIR = path.join(ROOT, "idm-vton");
+const IDM_VTON_WRAPPER = path.join(IDM_VTON_DIR, "omo_run_tryon.py");
 const CONDA_EXE = process.env.CONDA_EXE || "C:\\Users\\u0815\\miniconda3\\Scripts\\conda.exe";
-const FFMPEG_BIN =
-  process.env.FFMPEG_BIN ||
-  "C:\\Users\\u0815\\AppData\\Local\\Microsoft\\WinGet\\Packages\\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\\ffmpeg-8.0.1-full_build\\bin";
+const IDM_VTON_ENV = process.env.IDM_VTON_ENV || "idm";
+const IDM_VTON_MODEL_SOURCE = process.env.IDM_VTON_MODEL_SOURCE || "yisol/IDM-VTON";
 
 if (!fs.existsSync(GEN_DIR)) fs.mkdirSync(GEN_DIR, { recursive: true });
-if (!fs.existsSync(GEN_CACHE_DIR)) fs.mkdirSync(GEN_CACHE_DIR, { recursive: true });
 
 function dataUrlToBuffer(dataUrl) {
   const raw = String(dataUrl || "");
@@ -37,19 +33,20 @@ function dataUrlToBuffer(dataUrl) {
   };
 }
 
-function getCachedTargetPng(targetPath) {
-  const stat = fs.statSync(targetPath);
-  const keyRaw = `${targetPath}|${stat.mtimeMs}`;
-  const key = crypto.createHash("sha256").update(keyRaw).digest("hex").slice(0, 32);
-  return path.join(GEN_CACHE_DIR, `${key}.png`);
+function getGarmentFileName(garmentImageUrl) {
+  const raw = String(garmentImageUrl || "").split("?")[0];
+  return path.basename(decodeURIComponent(raw));
 }
 
-function runLocalFaceFusion({ selfieDataUrl, targetPath, outputPath }) {
+function runLocalIdmVton({ selfieDataUrl, garmentPath, garmentDescription, outputPath }) {
   if (!fs.existsSync(CONDA_EXE)) {
     return Promise.resolve({ ok: false, reason: `找不到 conda：${CONDA_EXE}` });
   }
-  if (!fs.existsSync(path.join(FACEFUSION_DIR, "facefusion.py"))) {
-    return Promise.resolve({ ok: false, reason: `找不到 facefusion.py：${FACEFUSION_DIR}` });
+  if (!fs.existsSync(IDM_VTON_WRAPPER)) {
+    return Promise.resolve({ ok: false, reason: `找不到 IDM-VTON wrapper：${IDM_VTON_WRAPPER}` });
+  }
+  if (!fs.existsSync(garmentPath)) {
+    return Promise.resolve({ ok: false, reason: `找不到商品圖：${garmentPath}` });
   }
 
   const parsed = dataUrlToBuffer(selfieDataUrl);
@@ -58,18 +55,20 @@ function runLocalFaceFusion({ selfieDataUrl, targetPath, outputPath }) {
   const selfiePath = path.join(GEN_DIR, `selfie-${Date.now()}.${ext}`);
   fs.writeFileSync(selfiePath, parsed.buffer);
 
+  const escapedDescription = String(garmentDescription || "upper body garment").replace(/'/g, "''");
+  const escapedModelSource = String(IDM_VTON_MODEL_SOURCE).replace(/'/g, "''");
   const ps =
-    `$env:Path = '${FFMPEG_BIN};' + $env:Path; ` +
-    `& '${CONDA_EXE}' run -n facefusion python facefusion.py headless-run ` +
-    `-s '${selfiePath}' -t '${targetPath}' -o '${outputPath}' ` +
-    `--processors face_swapper --face-selector-mode one ` +
-    `--face-swapper-model inswapper_128 --face-swapper-pixel-boost 512x512 ` +
-    `--execution-providers cpu --output-image-quality 90`;
+    `& '${CONDA_EXE}' run -n '${IDM_VTON_ENV}' python '${IDM_VTON_WRAPPER}' ` +
+    `--person-image '${selfiePath}' ` +
+    `--garment-image '${garmentPath}' ` +
+    `--garment-description '${escapedDescription}' ` +
+    `--output-image '${outputPath}' ` +
+    `--model-source '${escapedModelSource}'`;
 
   return new Promise((resolve) => {
     const child = spawn("powershell.exe", ["-NoProfile", "-Command", ps], {
-      cwd: FACEFUSION_DIR,
-      timeout: 15 * 60 * 1000
+      cwd: IDM_VTON_DIR,
+      timeout: 20 * 60 * 1000
     });
 
     let stdout = "";
@@ -95,7 +94,7 @@ function runLocalFaceFusion({ selfieDataUrl, targetPath, outputPath }) {
       } catch {
       }
       if (code !== 0) {
-        const detail = (stderr || stdout || "facefusion failed").slice(0, 500);
+        const detail = (stderr || stdout || "idm-vton failed").slice(0, 800);
         resolve({ ok: false, reason: detail });
         return;
       }
@@ -110,23 +109,22 @@ function runLocalFaceFusion({ selfieDataUrl, targetPath, outputPath }) {
 
 async function processJob(job) {
   const beforeImage = job.before_image;
-  const targetPath = path.join(MD_DEMO_DIR, job.model_file_name);
-  const targetPngPath = getCachedTargetPng(targetPath);
-  if (!fs.existsSync(targetPngPath)) {
-    await sharp(targetPath).png().toFile(targetPngPath);
-  }
+  const garmentFileName = getGarmentFileName(job.garment_image);
+  const garmentPath = path.join(BE_DEMO_DIR, garmentFileName);
+  const garmentDescription = path.parse(garmentFileName).name.replace(/[_-]+/g, " ");
 
   const name = `tryon-${Date.now()}.png`;
   const outputPath = path.join(GEN_DIR, name);
-  const local = await runLocalFaceFusion({
+  const local = await runLocalIdmVton({
     selfieDataUrl: job.selfie_data_url,
-    targetPath: targetPngPath,
+    garmentPath,
+    garmentDescription,
     outputPath
   });
 
   if (local.ok) {
     const afterImage = `/generated/${name}`;
-    await markJobDone(job.id, { afterImage, provider: "local-facefusion" });
+    await markJobDone(job.id, { afterImage, provider: "local-idm-vton" });
     await addHistoryItem({
       createdAt: new Date().toISOString(),
       modelId: job.model_id,
@@ -134,13 +132,13 @@ async function processJob(job) {
       garmentImage: job.garment_image,
       beforeImage,
       afterImage,
-      provider: "local-facefusion",
+      provider: "local-idm-vton",
       recommendedSize: job.recommended_size
     });
     return;
   }
 
-  await markJobFailed(job.id, `本機換臉失敗（${String(local.reason || "unknown").slice(0, 420)}）`);
+  await markJobFailed(job.id, `本機換衣失敗（${String(local.reason || "unknown").slice(0, 420)}）`);
   await addHistoryItem({
     createdAt: new Date().toISOString(),
     modelId: job.model_id,
